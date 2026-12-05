@@ -2,25 +2,17 @@
 
 **Illiquid Asset Valuation & Uncertainty Calibration**
 
-Phase 1 is complete. The pinned OSBAP daily panel supports a reproducible
-stale-price baseline. See [measured results](docs/phase-1-results.md).
-
-## Project continuity and implementation plan
-
-Read [project memory](docs/project-memory.md) and
-[technical decisions](docs/technical-decisions.md) for current research and scope.
-The [roadmap](docs/implementation-roadmap.md) and
-[Phase 1 instructions](docs/phases/01-data-audit-and-baseline.md) define the
-experiment and the later model and uncertainty work.
+The stale-price estimator is the current reference. An own-history ridge
+correction had higher MAE overall and on longer gaps in the 2022 validation.
+See the [data audit](docs/phase-1-results.md) and [paired comparison](docs/phase-2-results.md).
 
 ## Run now
 
-Use Python **3.13.5**. For the full Phase 1 suite and data experiment, install the
-pinned Parquet reader in a project virtual environment.
+Use Python **3.13.5** and install the locked data and model dependencies.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements-phase1.lock
+.venv\Scripts\python.exe -m pip install -r requirements-phase2.lock
 .venv\Scripts\python.exe run.py
 ```
 
@@ -31,10 +23,13 @@ cache path before reacquiring.
 
 ```powershell
 .venv\Scripts\python.exe run.py --phase1
+.venv\Scripts\python.exe run.py --phase2
 ```
 
-The scaffold container runs the default checks with the standard library. Run the
-Phase 1 data experiment with the local environment above.
+Phase 2 writes its model, explanations, and 2022 comparison to
+`artifacts/phase2/`. Both commands share the verified cache. The scaffold
+container runs the standard-library checks. Run the data experiments in the
+locked environment above.
 
 ```powershell
 docker build -t yubi-challenge .
@@ -55,7 +50,7 @@ run.py                     Source-checkout entry point
 src/yubi_challenge/
   cli.py                   Checks and experiment runner
   data/                    Acquisition, validation and temporal linkage
-  valuation/               Point-estimation boundary
+  valuation/               Own-history features and ridge experiment
   uncertainty/             Uncertainty/calibration boundary
   evaluation/              Stale-price baseline and development metrics
 tests/                     Automated checks
@@ -71,13 +66,12 @@ directory is necessary. Existing tmp/ assignment page renders are preserved.
 ## Execution flow
 
 Phase 1: `verified cache -> schema audit -> strict previous price -> development metrics`.
-The output contains source and split manifests, audit counts, reconciliation flags,
-and development-only predictions. The split reserves 2024–2025 for final evaluation.
+Phase 2: `verified cache -> prior own history -> 2019–2021 fit -> 2022 paired comparison`.
+The split reserves 2023 for calibration and 2024–November 2025 for final evaluation.
 
 ## Submission readiness
 
-Follow [the checklist](docs/submission-checklist.md). Before submission, replace
-the bootstrap routine with a real end-to-end sample valuation and evaluation run
+Before submission, provide an end-to-end sample valuation and evaluation run
 under three minutes, add financial invariant and edge-case tests, and report measured
 results. Pin added dependencies and document the final mathematical assumptions.
 

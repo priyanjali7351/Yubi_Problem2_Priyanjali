@@ -20,14 +20,14 @@ Explain the selected approach, decision trade-offs, and rationale.
 
 ## 3. User Interface Design wherever applicable
 
-Current interface: a CLI reporting bootstrap status and running smoke checks.
-TODO: Document the final user interface and example invocation/output.
+The current CLI runs the data audit and paired estimator comparison with
+`python run.py --phase1` and `python run.py --phase2`.
 
 ## 4. System Architecture & Technical Approach
 
-Reserved modules: data, valuation, uncertainty, and evaluation.
-TODO: Define mathematical formulation, input schema, units, financial conventions,
-data structures, algorithms, runtime choices, and workload rationale.
+The estimator uses the last strictly earlier retained clean price per 100 par.
+The experimental ridge model fits the observed price minus that stale price using
+standardized history features. It exposes additive corrections in price units.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
@@ -37,9 +37,10 @@ Document concurrency behavior if applicable. No financial guarantees exist yet.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-No valuation benchmarks have been run.
-TODO: Report measured accuracy, uncertainty calibration, interval width, latency,
-and throughput where applicable; specify environment, data, split, and baselines.
+On 34,925 matched OSBAP validation bond-days in 2022, stale-price MAE was
+0.6570 and own-history ridge MAE was 0.6728. For the 1,199 gaps of eight days
+or longer, the MAEs were 2.4632 and 2.4850. The stale estimator remains the
+reference. See [Phase 2 validation results](docs/phase-2-results.md).
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

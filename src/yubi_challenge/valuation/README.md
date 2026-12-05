@@ -1,4 +1,5 @@
 # Valuation boundary
 
-Reserved for the selected point-estimation method and financial conventions.
-No model, instrument scope, or pricing assumptions have been selected here.
+Phase 2 fits a standardized ridge correction to the last retained clean price.
+The stale price remains the reference estimator after the paired 2022 comparison.
+See the root README and Phase 2 results for the feature contract and experiment.
