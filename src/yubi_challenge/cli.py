@@ -11,33 +11,40 @@ def bootstrap_status() -> dict:
     return {
         "problem_number": 2,
         "problem_title": "Illiquid Asset Valuation & Uncertainty Calibration",
-        "stage": "phase1",
+        "stage": "phase2",
         "stale_price_baseline_implemented": True,
         "valuation_implemented": False,
         "sample_evaluation_implemented": False,
         "phase1_command": "python run.py --phase1",
+        "phase2_command": "python run.py --phase2",
+        "ridge_experiment_implemented": True,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Yubi challenge checks and experiments")
-    parser.add_argument("--status-only", action="store_true", help="Print implementation status without running tests")
-    parser.add_argument("--phase1", action="store_true", help="Run the real-data audit and stale-price baseline")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--status-only", action="store_true", help="Print implementation status without running tests")
+    mode.add_argument("--phase1", action="store_true", help="Run the real-data audit and stale-price baseline")
+    mode.add_argument("--phase2", action="store_true", help="Run the explainable ridge experiment")
     parser.add_argument("--download", action="store_true", help="Acquire the pinned panel if the local cache is absent")
     parser.add_argument("--panel", type=Path, default=Path("data/raw/osbap-2026.parquet"))
-    parser.add_argument("--output", type=Path, default=Path("artifacts/phase1"))
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
-    if args.download and not args.phase1:
-        parser.error("--download requires --phase1")
-    if args.phase1:
-        if args.status_only:
-            parser.error("--phase1 and --status-only are mutually exclusive")
+    if (args.download or args.output is not None) and not (args.phase1 or args.phase2):
+        parser.error("--download and --output require --phase1 or --phase2")
+    if args.phase1 or args.phase2:
+        phase = 1 if args.phase1 else 2
         try:
-            from .phase1 import run
+            if args.phase1:
+                from .phase1 import run
+            else:
+                from .phase2 import run
 
-            print(json.dumps(run(args.panel, args.output, download=args.download), indent=2))
+            output = args.output if args.output is not None else Path(f"artifacts/phase{phase}")
+            print(json.dumps(run(args.panel, output, download=args.download), indent=2))
         except (ImportError, OSError, ValueError) as error:
-            print(f"Phase 1 failed: {error}", file=sys.stderr)
+            print(f"Phase {phase} failed: {error}", file=sys.stderr)
             return 1
         return 0
     print(json.dumps(bootstrap_status(), indent=2), flush=True)

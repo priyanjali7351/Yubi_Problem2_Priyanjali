@@ -28,8 +28,9 @@ def period_for(day):
     return next((name for name, start, end in PERIODS if start <= day < end), None)
 
 
-def link(rows):
+def link(rows, *, include_second_prior=False):
     previous = {}
+    second_previous = {}
     for row in sorted(rows, key=lambda item: (item[ID], item[DAY])):
         bond, day = row[ID], row[DAY]
         prior_day, prior_price = previous.get(bond, (None, None))
@@ -37,8 +38,14 @@ def link(rows):
             raise ValueError(f"Non-unique date for {bond}: {day}")
         previous[bond] = (day, row[PRICE])
         if (period := period_for(day)) is not None:
+            second = {}
+            if include_second_prior:
+                second_day, second_price = second_previous.get(bond, (None, None))
+                second = {"second_previous_day": second_day, "second_previous_price": second_price}
             yield {
-                **row, "period": period, "previous_day": prior_day,
+                **row, **second, "period": period, "previous_day": prior_day,
                 "previous_price": prior_price,
                 "gap_days": (day - prior_day).days if prior_day is not None else None,
             }
+        if include_second_prior:
+            second_previous[bond] = (prior_day, prior_price)
