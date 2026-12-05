@@ -1,5 +1,6 @@
-# Sample evaluation data
+# Synthetic demonstration panel
 
-Pending input schema and dataset selection. No pricing examples exist yet.
-Commit a small licensed or explicitly synthetic fixture for the final one-command run.
-Label synthetic data and do not present its results as real-market validation.
+`observations.csv` contains invented bond IDs and prices. It exercises model
+fitting, interval calibration, peer changes, stale fallback and first-observation
+abstention. Run `python run.py --demo` in the locked environment.
+Use the OSBAP final evaluation for market performance.

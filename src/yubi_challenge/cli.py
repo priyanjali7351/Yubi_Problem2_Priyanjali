@@ -11,14 +11,16 @@ def bootstrap_status() -> dict:
     return {
         "problem_number": 2,
         "problem_title": "Illiquid Asset Valuation & Uncertainty Calibration",
-        "stage": "phase4",
+        "stage": "phase5",
         "stale_price_baseline_implemented": True,
-        "valuation_implemented": False,
-        "sample_evaluation_implemented": False,
+        "valuation_implemented": True,
+        "sample_evaluation_implemented": True,
         "phase1_command": "python run.py --phase1",
         "phase2_command": "python run.py --phase2",
         "phase3_command": "python run.py --phase3",
         "phase4_command": "python run.py --phase4",
+        "phase5_command": "python run.py --phase5",
+        "demo_command": "python run.py --demo",
         "ridge_experiment_implemented": True,
         "peer_experiment_implemented": True,
         "interval_experiment_implemented": True,
@@ -33,14 +35,18 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--phase2", action="store_true", help="Run the explainable ridge experiment")
     mode.add_argument("--phase3", action="store_true", help="Run the industry peer evidence experiment")
     mode.add_argument("--phase4", action="store_true", help="Calibrate and check prediction intervals")
+    mode.add_argument("--phase5", action="store_true", help="Evaluate the frozen rules on the final OSBAP period")
+    mode.add_argument("--demo", action="store_true", help="Run the full replay on bundled synthetic observations")
     parser.add_argument("--download", action="store_true", help="Acquire the pinned panel if the local cache is absent")
     parser.add_argument("--panel", type=Path, default=Path("data/raw/osbap-2026.parquet"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
-    phase = next((number for number in range(1, 5) if getattr(args, f"phase{number}")), None)
-    if (args.download or args.output is not None) and phase is None:
-        parser.error("--download and --output require an experiment from --phase1 to --phase4")
-    if phase is not None:
+    phase = next((number for number in range(1, 6) if getattr(args, f"phase{number}")), None)
+    if args.download and phase is None:
+        parser.error("--download requires an OSBAP experiment")
+    if args.output is not None and phase is None and not args.demo:
+        parser.error("--output requires an experiment or --demo")
+    if phase is not None or args.demo:
         try:
             if args.phase1:
                 from .phase1 import run
@@ -48,13 +54,18 @@ def main(argv: list[str] | None = None) -> int:
                 from .phase2 import run
             elif args.phase3:
                 from .phase3 import run
-            else:
+            elif args.phase4:
                 from .phase4 import run
+            else:
+                from .phase5 import run
 
-            output = args.output if args.output is not None else Path(f"artifacts/phase{phase}")
-            print(json.dumps(run(args.panel, output, download=args.download), indent=2))
+            output = args.output
+            if phase is not None and output is None:
+                output = Path(f"artifacts/phase{phase}")
+            options = {"demo": True} if args.demo else {}
+            print(json.dumps(run(args.panel, output, download=args.download, **options), indent=2, default=str))
         except (ImportError, OSError, ValueError) as error:
-            print(f"Phase {phase} failed: {error}", file=sys.stderr)
+            print(f"{'Demo' if args.demo else f'Phase {phase}'} failed: {error}", file=sys.stderr)
             return 1
         return 0
     print(json.dumps(bootstrap_status(), indent=2), flush=True)

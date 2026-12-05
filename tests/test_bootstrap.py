@@ -17,8 +17,8 @@ class BootstrapTests(unittest.TestCase):
         )
         status = json.loads(result.stdout)
         self.assertEqual(status["problem_number"], 2)
-        self.assertFalse(status["valuation_implemented"])
-        self.assertFalse(status["sample_evaluation_implemented"])
+        self.assertTrue(status["valuation_implemented"])
+        self.assertTrue(status["sample_evaluation_implemented"])
 
     def test_unknown_option_fails_clearly(self):
         result = subprocess.run(

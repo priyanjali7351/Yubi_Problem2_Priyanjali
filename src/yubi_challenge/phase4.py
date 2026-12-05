@@ -22,7 +22,7 @@ MIDPOINT = date(2023, 7, 1)
 PEER_ALPHA = 0.0001  # Selected on 2022 in Phase 3.
 
 
-def score_row(row, model):
+def score_row(row, model, *, explain=False):
     peer = peer_prediction(row, model)
     evidence = row.evidence
     scores = {
@@ -39,6 +39,9 @@ def score_row(row, model):
     for method in METHODS:
         center = scores[method]
         scores[f"{method}_abs_residual"] = None if center is None else abs(center - row.target)
+    if explain:
+        scores["peer_correction"] = peer["correction"]
+        scores["peer_feature_contributions"] = peer["contributions"]
     return scores
 
 
@@ -49,11 +52,16 @@ def calibrate(rows):
     }
 
 
-def experiment(panel):
+def freeze(panel):
     features = peer_rows(panel, end_before=CALIBRATION_END)
     training = [row for row in features if row.period == "train"]
     model = fit(training, PEER_ALPHA, features=PEER_FEATURES)
     rows = [score_row(row, model) for row in features if row.period == "calibration"]
+    return model, rows, len(training)
+
+
+def experiment(panel):
+    model, rows, train_labels = freeze(panel)
     early = [row for row in rows if row[DAY] < MIDPOINT]
     late = [row for row in rows if row[DAY] >= MIDPOINT]
     calibrators = {"full_2023": calibrate(rows), "forward_h2": calibrate(early)}
@@ -70,7 +78,7 @@ def experiment(panel):
     manifest = {
         "id_hash_modulus": ID_MODULUS, "periods_start_inclusive_end_exclusive": PERIODS,
         "feature_order": list(PEER_FEATURES), "peer_alpha": PEER_ALPHA,
-        "train_labels": len(training), "fit_count": model["fit_count"],
+        "train_labels": train_labels, "fit_count": model["fit_count"],
         "calibration_start": CALIBRATION_START, "excluded_from": CALIBRATION_END,
         "diagnostic_cutoff": MIDPOINT, "calibration_labels": len(rows),
         "coverage_target": "Observed clean price conditional on a retained bond-day and an issued interval",

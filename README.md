@@ -2,53 +2,59 @@
 
 **Illiquid Asset Valuation & Uncertainty Calibration**
 
-The stale-price estimator is the reference. The industry peer ridge model with
-stale-price fallback passed the 2022 development comparison. Phase 4 fitted
-prediction intervals on 2023 and found substantial undercoverage on longer gaps.
-See the [data audit](docs/phase-1-results.md),
-[own-history comparison](docs/phase-2-results.md), and
-[peer-model comparison](docs/phase-3-results.md), plus the
-[interval results](docs/phase-4-results.md).
+Estimate retained daily clean prices from strictly earlier bond and peer
+observations. The model serves the last observed price when peer evidence is
+unavailable. Compare its estimates and prediction intervals against the stale
+price on the reserved final period. See the [final evaluation](docs/phase-5-results.md).
 
-## Run now
+## Run the demo
 
 Use Python **3.13.5** and install the locked data and model dependencies.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-phase2.lock
-.venv\Scripts\python.exe run.py
+.venv\Scripts\python.exe run.py --demo
 ```
 
-The experiment reuses a verified local cache and writes results under
-`artifacts/phase1/`. Add `--download` for the first run if the cache is absent.
-The first download is 1.89 GB. A corrupt cache is rejected. Move it out of the
-cache path before reacquiring.
+After setup, `python run.py --demo` runs offline with the bundled synthetic
+observations. It trains, calibrates, scores, and prints a worked prediction
+with its earlier observation dates, peer contribution, and price interval.
+Add `--output artifacts/demo` for JSON and Parquet artifacts. Use
+`python run.py` to run the full test suite.
+
+## Reproduce market results
+
+The market experiment uses the verified local OSBAP cache. Add `--download`
+to the selected command for the first run if the cache is absent. The
+initial download is 1.89 GB.
 
 ```powershell
 .venv\Scripts\python.exe run.py --phase1
 .venv\Scripts\python.exe run.py --phase2
 .venv\Scripts\python.exe run.py --phase3
 .venv\Scripts\python.exe run.py --phase4
+.venv\Scripts\python.exe run.py --phase5
 ```
 
 Phase 2 writes its model, explanations, and 2022 comparison to
 `artifacts/phase2/`. Phase 3 writes the three-model comparison and peer
-evidence to `artifacts/phase3/`. The experiments share the verified cache. The scaffold
-container runs the standard-library checks. Run the data experiments in the
-locked environment above.
+evidence to `artifacts/phase3/`. The experiments share the verified cache.
 
 Phase 4 fits prediction intervals using the reserved 2023 observations and writes
 the fitted radii, chronological diagnostics, and row results to `artifacts/phase4/`.
 It rebuilds the Phase 3 point model from the verified panel and fixed training recipe.
+Phase 5 writes final predictions, fitted parameters, metrics and a provenance
+manifest to `artifacts/phase5/`.
 
 ```powershell
-docker build -t yubi-challenge .
-docker run --rm yubi-challenge
+docker compose run --build --rm demo
 ```
 
-The base image has an exact Python patch tag. Pin its verified image digest before
-submission for immutable container reproduction; no digest is claimed yet.
+The container runs the same bundled sample through the locked dependencies.
+Initial image and dependency downloads can exceed three minutes. For a build
+that already exists, use `docker compose run --rm demo`. The primary offline
+demo remains `python run.py --demo` in the configured environment.
 
 ## Structure
 
@@ -65,14 +71,11 @@ src/yubi_challenge/
   uncertainty/             Split-conformal radius and interval arithmetic
   evaluation/              Stale-price baseline and development metrics
 tests/                     Automated checks
-data/sample/               Future committed demo fixtures
+data/sample/               Bundled synthetic replay fixture
 data/raw/                  Local source inputs (ignored)
 artifacts/                 Generated results (ignored)
 docs/                      Requirements, decisions, AI audit
 ```
-
-The current directory is the repository root; no extra nested yubi-challenge/
-directory is necessary. Existing tmp/ assignment page renders are preserved.
 
 ## Execution flow
 
@@ -80,14 +83,13 @@ Phase 1: `verified cache -> schema audit -> strict previous price -> development
 Phase 2: `verified cache -> prior own history -> 2019–2021 fit -> 2022 paired comparison`.
 Phase 3: `verified cache -> prior industry peer returns -> 2019–2021 fit -> 2022 three-model comparison`.
 Phase 4: `fixed point model -> 2023 residuals -> prediction intervals and chronological diagnostic`.
-The split reserves 2023 for calibration and 2024–November 2025 for final evaluation.
+Phase 5: `freeze on earlier rows -> replay final period -> point and interval metrics`.
+The final period covers January 2024 through November 2025. Its earlier
+observations can inform later test queries while model coefficients and
+interval radii stay fixed.
 
 ## Submission readiness
 
-Before submission, provide an end-to-end sample valuation and evaluation run
-under three minutes, add financial invariant and edge-case tests, and report measured
-results. Pin added dependencies and document the final mathematical assumptions.
-
-Complete the candidate metadata and all eight report sections in SUBMISSION.md.
-Publish an accessible GitHub repository and provide the exact frozen commit SHA
-through the submission channel.
+See [the technical submission](SUBMISSION.md) for the method and limitations.
+Fill in the institution, roll number, reviewer-accessible repository URL, and
+the exact target SHA in the submission handoff.
