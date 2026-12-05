@@ -1,0 +1,10 @@
+[project]
+name = "yubi-challenge"
+version = "0.1.0"
+description = "Problem 2: Illiquid Asset Valuation & Uncertainty Calibration"
+requires-python = "==3.13.5"
+dependencies = []
+
+# Bootstrap uses only the Python standard library. Pin every dependency to an
+# exact version and add a resolved lockfile when the implementation needs any.
+# No build backend yet: run directly from this source checkout using run.py.
