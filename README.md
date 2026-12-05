@@ -2,26 +2,39 @@
 
 **Illiquid Asset Valuation & Uncertainty Calibration**
 
-Status: repository bootstrap. The valuation engine, confidence metrics, sample
-evaluation, and benchmarks are not implemented. Technical approach is under discussion.
+Phase 1 is complete. The pinned OSBAP daily panel supports a reproducible
+stale-price baseline. See [measured results](docs/phase-1-results.md).
+
+## Project continuity and implementation plan
+
+Read [project memory](docs/project-memory.md) and
+[technical decisions](docs/technical-decisions.md) for current research and scope.
+The [roadmap](docs/implementation-roadmap.md) and
+[Phase 1 instructions](docs/phases/01-data-audit-and-baseline.md) define the
+experiment and the later model and uncertainty work.
 
 ## Run now
 
-Use Python **3.13.5**. There are no third-party dependencies at this stage.
+Use Python **3.13.5**. For the full Phase 1 suite and data experiment, install the
+pinned Parquet reader in a project virtual environment.
 
 ```powershell
-python run.py
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-phase1.lock
+.venv\Scripts\python.exe run.py
 ```
 
-This prints the honest implementation status and runs bootstrap smoke tests.
-It does not price bonds. It works without package installation or network access.
+The experiment reuses a verified local cache and writes results under
+`artifacts/phase1/`. Add `--download` for the first run if the cache is absent.
+The first download is 1.89 GB. A corrupt cache is rejected. Move it out of the
+cache path before reacquiring.
 
 ```powershell
-python run.py --status-only
-python -m unittest discover -s tests -v
+.venv\Scripts\python.exe run.py --phase1
 ```
 
-Container equivalent (Docker Engine must be running):
+The scaffold container runs the default checks with the standard library. Run the
+Phase 1 data experiment with the local environment above.
 
 ```powershell
 docker build -t yubi-challenge .
@@ -40,11 +53,11 @@ Dockerfile                 Container definition
 pyproject.toml             Runtime and dependency declaration
 run.py                     Source-checkout entry point
 src/yubi_challenge/
-  cli.py                   Bootstrap runner
-  data/                    Input/provenance boundary
+  cli.py                   Checks and experiment runner
+  data/                    Acquisition, validation and temporal linkage
   valuation/               Point-estimation boundary
   uncertainty/             Uncertainty/calibration boundary
-  evaluation/              Benchmark/evaluation boundary
+  evaluation/              Stale-price baseline and development metrics
 tests/                     Automated checks
 data/sample/               Future committed demo fixtures
 data/raw/                  Local source inputs (ignored)
@@ -57,11 +70,9 @@ directory is necessary. Existing tmp/ assignment page renders are preserved.
 
 ## Execution flow
 
-Current: `run.py -> CLI status -> unittest discovery -> success/failure exit code`.
-
-Proposed integration boundaries, subject to approach selection:
-`validated as-of inputs -> valuation -> uncertainty -> evaluation -> artifacts`.
-These boundaries reserve locations; they do not prescribe algorithms or frameworks.
+Phase 1: `verified cache -> schema audit -> strict previous price -> development metrics`.
+The output contains source and split manifests, audit counts, reconciliation flags,
+and development-only predictions. The split reserves 2024–2025 for final evaluation.
 
 ## Submission readiness
 
@@ -72,4 +83,4 @@ results. Pin added dependencies and document the final mathematical assumptions.
 
 Complete the candidate metadata and all eight report sections in SUBMISSION.md.
 Publish an accessible GitHub repository and provide the exact frozen commit SHA
-through the submission channel. No remote, commit, or publication has been created.
+through the submission channel.
