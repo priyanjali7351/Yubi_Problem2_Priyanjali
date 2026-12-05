@@ -2,9 +2,11 @@
 
 **Illiquid Asset Valuation & Uncertainty Calibration**
 
-The stale-price estimator is the current reference. An own-history ridge
-correction had higher MAE overall and on longer gaps in the 2022 validation.
-See the [data audit](docs/phase-1-results.md) and [paired comparison](docs/phase-2-results.md).
+The stale-price estimator is the reference. The industry peer ridge model with
+stale-price fallback passed the 2022 development comparison and will be
+carried into calibration. See the [data audit](docs/phase-1-results.md),
+[own-history comparison](docs/phase-2-results.md), and
+[peer-model comparison](docs/phase-3-results.md).
 
 ## Run now
 
@@ -24,10 +26,12 @@ cache path before reacquiring.
 ```powershell
 .venv\Scripts\python.exe run.py --phase1
 .venv\Scripts\python.exe run.py --phase2
+.venv\Scripts\python.exe run.py --phase3
 ```
 
 Phase 2 writes its model, explanations, and 2022 comparison to
-`artifacts/phase2/`. Both commands share the verified cache. The scaffold
+`artifacts/phase2/`. Phase 3 writes the three-model comparison and peer
+evidence to `artifacts/phase3/`. The experiments share the verified cache. The scaffold
 container runs the standard-library checks. Run the data experiments in the
 locked environment above.
 
@@ -50,7 +54,7 @@ run.py                     Source-checkout entry point
 src/yubi_challenge/
   cli.py                   Checks and experiment runner
   data/                    Acquisition, validation and temporal linkage
-  valuation/               Own-history features and ridge experiment
+  valuation/               Own-history and peer features, ridge models
   uncertainty/             Uncertainty/calibration boundary
   evaluation/              Stale-price baseline and development metrics
 tests/                     Automated checks
@@ -67,6 +71,7 @@ directory is necessary. Existing tmp/ assignment page renders are preserved.
 
 Phase 1: `verified cache -> schema audit -> strict previous price -> development metrics`.
 Phase 2: `verified cache -> prior own history -> 2019–2021 fit -> 2022 paired comparison`.
+Phase 3: `verified cache -> prior industry peer returns -> 2019–2021 fit -> 2022 three-model comparison`.
 The split reserves 2023 for calibration and 2024–November 2025 for final evaluation.
 
 ## Submission readiness

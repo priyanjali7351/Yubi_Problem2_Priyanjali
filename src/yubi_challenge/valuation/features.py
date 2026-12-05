@@ -24,13 +24,21 @@ class FeatureRow:
     features: tuple[float, ...] | None
 
 
-def feature_rows(panel):
+def development_panel(panel):
     eligible = (row for row in panel
                 if type(row.get(DAY)) is not date or row[DAY] < DEVELOPMENT_END)
     accepted, rejected, _ = validate(eligible)
     unexpected = {row["reason"] for row in rejected} - {"identical_duplicate"}
     if unexpected:
         raise ValueError(f"Invalid development panel rows: {sorted(unexpected)}")
+    return accepted
+
+
+def feature_rows(panel):
+    return own_feature_rows(development_panel(panel))
+
+
+def own_feature_rows(accepted):
     output = []
     for row in link(accepted, include_second_prior=True):
         prior = row["previous_price"]

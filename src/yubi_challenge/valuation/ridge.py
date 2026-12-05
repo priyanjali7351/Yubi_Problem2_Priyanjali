@@ -12,7 +12,7 @@ from .features import FEATURES
 ALPHAS = tuple(10.0 ** power for power in range(-4, 5))
 
 
-def fit(rows, alpha, *, verify=()):
+def fit(rows, alpha, *, features=FEATURES, verify=()):
     if any(row.period != "train" for row in rows):
         raise ValueError("Ridge fit accepts training rows only")
     supported = [row for row in rows if row.features is not None]
@@ -24,7 +24,7 @@ def fit(rows, alpha, *, verify=()):
     pipeline.fit(matrix, residuals)
     scaler, ridge = pipeline.steps[0][1], pipeline.steps[1][1]
     model = {
-        "alpha": alpha, "features": list(FEATURES), "fit_count": len(supported),
+        "alpha": alpha, "features": list(features), "fit_count": len(supported),
         "solver": "cholesky", "intercept": float(ridge.intercept_),
         "means": scaler.mean_.tolist(), "scales": scaler.scale_.tolist(),
         "coefficients": ridge.coef_.tolist(),
@@ -47,7 +47,7 @@ def predict(row, model):
     contributions = {
         name: ((value - mean) / scale) * coefficient
         for name, value, mean, scale, coefficient in zip(
-            FEATURES, row.features, model["means"], model["scales"], model["coefficients"], strict=True
+            model["features"], row.features, model["means"], model["scales"], model["coefficients"], strict=True
         )
     }
     correction = model["intercept"] + sum(contributions.values())
