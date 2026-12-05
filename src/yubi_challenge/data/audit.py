@@ -15,7 +15,7 @@ PUBLISHED_COLUMNS = (
 ).split()
 
 
-def read_panel(path):
+def read_panel(path, *, end_before=None):
     import pyarrow as pa
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
@@ -40,6 +40,11 @@ def read_panel(path):
     rows = []
     coverage = Counter()
     for batch in panel.iter_batches(columns=list(COLUMNS)):
+        if end_before is not None:
+            dates = batch.column(DAY)
+            boundary = datetime.combine(end_before, time.min) if pa.types.is_timestamp(dates.type) else end_before
+            cutoff = pa.scalar(boundary, type=dates.type)
+            batch = batch.filter(pc.fill_null(pc.less(dates, cutoff), True))
         ids = batch.column(ID)
         dates = batch.column(DAY)
         years = pc.value_counts(pc.year(dates)).to_pylist()

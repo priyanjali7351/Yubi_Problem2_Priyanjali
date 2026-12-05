@@ -24,9 +24,9 @@ class FeatureRow:
     features: tuple[float, ...] | None
 
 
-def development_panel(panel):
+def development_panel(panel, *, end_before=DEVELOPMENT_END):
     eligible = (row for row in panel
-                if type(row.get(DAY)) is not date or row[DAY] < DEVELOPMENT_END)
+                if type(row.get(DAY)) is not date or row[DAY] < end_before)
     accepted, rejected, _ = validate(eligible)
     unexpected = {row["reason"] for row in rejected} - {"identical_duplicate"}
     if unexpected:

@@ -11,15 +11,17 @@ def bootstrap_status() -> dict:
     return {
         "problem_number": 2,
         "problem_title": "Illiquid Asset Valuation & Uncertainty Calibration",
-        "stage": "phase3",
+        "stage": "phase4",
         "stale_price_baseline_implemented": True,
         "valuation_implemented": False,
         "sample_evaluation_implemented": False,
         "phase1_command": "python run.py --phase1",
         "phase2_command": "python run.py --phase2",
         "phase3_command": "python run.py --phase3",
+        "phase4_command": "python run.py --phase4",
         "ridge_experiment_implemented": True,
         "peer_experiment_implemented": True,
+        "interval_experiment_implemented": True,
     }
 
 
@@ -30,21 +32,24 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--phase1", action="store_true", help="Run the real-data audit and stale-price baseline")
     mode.add_argument("--phase2", action="store_true", help="Run the explainable ridge experiment")
     mode.add_argument("--phase3", action="store_true", help="Run the industry peer evidence experiment")
+    mode.add_argument("--phase4", action="store_true", help="Calibrate and check prediction intervals")
     parser.add_argument("--download", action="store_true", help="Acquire the pinned panel if the local cache is absent")
     parser.add_argument("--panel", type=Path, default=Path("data/raw/osbap-2026.parquet"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
-    if (args.download or args.output is not None) and not (args.phase1 or args.phase2 or args.phase3):
-        parser.error("--download and --output require --phase1, --phase2 or --phase3")
-    if args.phase1 or args.phase2 or args.phase3:
-        phase = 1 if args.phase1 else 2 if args.phase2 else 3
+    phase = next((number for number in range(1, 5) if getattr(args, f"phase{number}")), None)
+    if (args.download or args.output is not None) and phase is None:
+        parser.error("--download and --output require an experiment from --phase1 to --phase4")
+    if phase is not None:
         try:
             if args.phase1:
                 from .phase1 import run
             elif args.phase2:
                 from .phase2 import run
-            else:
+            elif args.phase3:
                 from .phase3 import run
+            else:
+                from .phase4 import run
 
             output = args.output if args.output is not None else Path(f"artifacts/phase{phase}")
             print(json.dumps(run(args.panel, output, download=args.download), indent=2))

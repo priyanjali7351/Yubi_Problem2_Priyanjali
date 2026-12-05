@@ -8,7 +8,7 @@ from math import fsum, log
 from statistics import median
 
 from ..data.schema import DAY, ID, PRICE
-from .features import FEATURES, FeatureRow, development_panel, own_feature_rows
+from .features import DEVELOPMENT_END, FEATURES, FeatureRow, development_panel, own_feature_rows
 
 PEER_FEATURES = (*FEATURES, "peer_log_return_sum")
 
@@ -93,8 +93,8 @@ class PeerIndex:
         )
 
 
-def peer_rows(panel):
-    accepted = development_panel(panel)
+def peer_rows(panel, *, end_before=DEVELOPMENT_END):
+    accepted = development_panel(panel, end_before=end_before)
     index = PeerIndex(accepted)
     output = []
     for row in own_feature_rows(accepted):

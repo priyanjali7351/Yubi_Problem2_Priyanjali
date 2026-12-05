@@ -15,6 +15,7 @@ Maintain this record during implementation; summarize it in SUBMISSION.md.
 | Codex | Reviewed the assignment and primary sources, then implemented the data audit and price experiments | Phase 1 and Phase 2 have reproducible validation artifacts |
 | Codex parallel reviewer | Reviewed experiment code and independently recalculated errors | Matched Phase 1 and Phase 2 metrics |
 | Codex planner, GPT-6.2 Sol (medium) implementation agent, and independent Codex reviewer | Planned, implemented, and checked the Phase 3 industry peer experiment | [Phase 3 validation](phase-3-results.md) records the independent checks and measured comparison |
+| Codex planner, GPT-6.2 Sol (medium) executor, and independent Codex reviewer | Planned the Phase 4 calibration and prepared durable fixtures and an independent reference. Main Codex completed the runner and verification. | [Phase 4 validation](phase-4-results.md) records measured coverage and reproducibility |
 
 ## Observed planning corrections
 
