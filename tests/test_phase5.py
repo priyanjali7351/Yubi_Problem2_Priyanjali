@@ -11,7 +11,7 @@ from unittest import TestCase, skipUnless
 class Phase5Tests(TestCase):
     def test_demo_is_offline_and_explains_a_prior_only_prediction(self):
         root = Path(__file__).resolve().parents[1]
-        completed = subprocess.run([sys.executable, str(root / "run.py"), "--demo"],
+        completed = subprocess.run([sys.executable, "-m", "yubi_challenge", "--demo", "--json"],
                                    cwd=root.parent, capture_output=True, text=True, check=True)
         report = json.loads(completed.stdout)
         self.assertEqual(report["source"], "synthetic_demo")

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class BootstrapTests(unittest.TestCase):
     def test_entry_point_works_outside_repository(self):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "run.py"), "--status-only"],
+            [sys.executable, "-m", "yubi_challenge", "--status-only"],
             cwd=ROOT.parent, capture_output=True, text=True, check=True,
         )
         status = json.loads(result.stdout)
@@ -22,7 +22,7 @@ class BootstrapTests(unittest.TestCase):
 
     def test_unknown_option_fails_clearly(self):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "run.py"), "--unknown"],
+            [sys.executable, "-m", "yubi_challenge", "--unknown"],
             capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 2)

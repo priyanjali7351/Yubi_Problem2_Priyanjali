@@ -19,7 +19,7 @@ from .uncertainty.conformal import interval
 from .valuation.peers import peer_rows
 
 TEST_START, TEST_END = next((start, end) for name, start, end in PERIODS if name == "final_test")
-DEMO = Path(__file__).resolve().parents[2] / "data" / "sample" / "observations.csv"
+DEMO = Path(__file__).resolve().parent / "resources" / "observations.csv"
 
 
 def read_demo():
