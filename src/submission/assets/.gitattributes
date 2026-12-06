@@ -1,0 +1,3 @@
+# Visualization exports are generated documentation assets.
+*.html linguist-generated=true
+*.svg linguist-generated=true
